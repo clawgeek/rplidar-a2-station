@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGV 地图构建工具 · 空间小车模拟</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="logo">
+        <div class="logo-mark">A</div>
+        <div>
+          <h1>AGV 地图构建工具</h1>
+          <div class="sub">空间小车模拟 · 占用栅格建图 · 本地大模型辅助</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-btn" href="index.html">首页</a>
+        <a class="nav-btn" href="radar.html">空间扫描(雷达)</a>
+        <a class="nav-btn active" href="agv.html">AGV 地图构建</a>
+      </nav>
+      <div class="spacer"></div>
+      <span class="pill off" id="agvStatus">待机</span>
+    </header>
+
+    <main class="main" id="viewAgv">
+      <!-- 左栏: 运动 / 建图 / 大模型 -->
+      <section class="col left">
+        <div class="card">
+          <h2>01 / 小车运动</h2>
+          <div class="btn-row">
+            <button class="btn" id="agvForward">▲ 前进</button>
+            <button class="btn" id="agvBack">▼ 后退</button>
+          </div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn" id="agvLeft">⟲ 左转</button>
+            <button class="btn" id="agvRight">⟳ 右转</button>
+          </div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn primary" id="agvCruise">▶ 自动巡航</button>
+            <button class="btn warn" id="agvStop">■ 停止</button>
+          </div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn ghost" id="agvReset">↺ 重置建图</button>
+          </div>
+          <p class="fp-tip">按住按钮持续移动，或用 <b>WASD / 方向键</b> 控制；撞到障碍会自动停止。自动巡航会朝未探索区域行驶。</p>
+        </div>
+
+        <div class="card">
+          <h2>02 / 建图参数</h2>
+          <div class="slider-row"><label>栅格分辨率</label>
+            <select id="agvResolution"><option value="0.05">5 cm</option><option value="0.10" selected>10 cm</option><option value="0.20">20 cm</option></select>
+          </div>
+          <div class="slider-row"><label>激光视野</label>
+            <select id="agvFov"><option value="360" selected>360°</option><option value="270">270°</option><option value="180">180°</option></select>
+          </div>
+          <div class="slider-row"><label>光束数</label>
+            <select id="agvBeams"><option value="180">180</option><option value="360" selected>360</option><option value="720">720</option></select>
+          </div>
+          <div class="slider-row"><label>车速</label><input id="agvSpeed" type="range" min="0.1" max="1.5" step="0.1" value="0.6"><span class="val" id="agvSpeedVal">0.6</span></div>
+          <label class="capture-file" style="display:flex; align-items:center; gap:8px; margin-top:8px">
+            <input type="checkbox" id="agvShowEnv" checked> 显示环境 / 激光束
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>03 / 本地大模型</h2>
+          <div class="motor-rpm" style="margin-top:0">
+            <input id="agvLlmUrl" type="text" value="http://localhost:11434" placeholder="本地模型地址">
+          </div>
+          <div class="motor-rpm" style="margin-top:6px">
+            <input id="agvLlmModel" type="text" value="qwen2.5:7b" placeholder="模型名">
+          </div>
+          <div class="motor-rpm" style="margin-top:6px">
+            <select id="agvLlmMode" style="flex:1"><option value="generate" selected>/api/generate</option><option value="chat">/api/chat</option></select>
+          </div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn" id="agvLlmTest">连接测试</button>
+            <button class="btn primary" id="agvAskAdvice">请求建议</button>
+          </div>
+          <label class="capture-file" style="display:flex; align-items:center; gap:8px; margin-top:8px">
+            <input type="checkbox" id="agvAutoAdvice" checked> 建图时自动建议
+          </label>
+          <p class="fp-tip">调用本地 Ollama（/api/generate 或 /api/chat）。失败会自动降级为本地规则建议，不影响建图。</p>
+        </div>
+      </section>
+
+      <!-- 中栏: 地图 -->
+      <section class="col center">
+        <div class="agv-mapwrap">
+          <div class="radar-title">AGV 建图 · OCCUPANCY GRID VIEW</div>
+          <canvas id="agvCanvas"></canvas>
+          <div class="agv-legend">
+            <span><i style="background:#123a52"></i>未知</span>
+            <span><i style="background:#3fe0ff"></i>可通行</span>
+            <span><i style="background:#ff8a5c"></i>障碍</span>
+            <span><i style="background:#8bff8a"></i>AGV</span>
+            <span><i style="background:#ffd166"></i>轨迹</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat accent"><div class="lab">覆盖率</div><div class="num" id="agvCoverage">—</div></div>
+          <div class="stat violet"><div class="lab">障碍占用</div><div class="num" id="agvOcc">—</div></div>
+          <div class="stat"><div class="lab">已观测栅格</div><div class="num" id="agvObserved">—</div></div>
+          <div class="stat"><div class="lab">行驶距离</div><div class="num" id="agvTravelled">—</div></div>
+          <div class="stat green"><div class="lab">X</div><div class="num" id="agvX">—</div></div>
+          <div class="stat green"><div class="lab">Y</div><div class="num" id="agvY">—</div></div>
+          <div class="stat violet"><div class="lab">航向</div><div class="num" id="agvTheta">—</div></div>
+        </div>
+      </section>
+
+      <!-- 右栏: 建议 / 日志 -->
+      <section class="col right">
+        <div class="card">
+          <h2>大模型建议</h2>
+          <div class="agv-advice" id="agvAdvice" role="status">尚未请求建议。可点击「请求建议」，或开启「建图时自动建议」。</div>
+          <div class="agv-advice-meta" id="agvAdviceMeta">来源：—</div>
+        </div>
+        <div class="card" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+          <div class="log-head">
+            <h2 style="margin-bottom:0">建图日志</h2>
+            <button class="btn ghost" id="agvClearLog">清空</button>
+          </div>
+          <ul class="log" id="agvLogList"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span class="dot"></span>
+      <span id="agvStatusText">模拟 AGV 差分驱动 · 激光栅格建图 · 已知位姿（不含 SLAM 定位）· 本地大模型仅接收文本摘要</span>
+    </footer>
+  </div>
+
+  <script src="js/agv.js"></script>
+  <script src="js/agv-view.js"></script>
+</body>
+</html>

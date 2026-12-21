@@ -1,0 +1,11 @@
+# 第三方 USB 转串口驱动二进制（Silicon Labs CP210x，约 10MB，含再分发许可）
+# 请从 Silicon Labs 官网自行下载安装：https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers
+drivers/**/*.zip
+drivers/**/*.exe
+drivers/**/*.dll
+drivers/**/*.sys
+
+# 本地临时 / 预览产物
+.agv-preview.png
+*.log
+.DS_Store

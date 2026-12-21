@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>传感器操作台 · 首页</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="logo">
+        <div class="logo-mark">L</div>
+        <div>
+          <h1>传感器操作台</h1>
+          <div class="sub">DFR0445 系列 · 多传感器工作台</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-btn active" href="index.html">首页</a>
+        <a class="nav-btn" href="radar.html">空间扫描(雷达)</a>
+        <a class="nav-btn" href="agv.html">AGV 地图构建</a>
+      </nav>
+      <div class="spacer"></div>
+    </header>
+
+    <!-- 主页: 功能卡片 -->
+    <main class="home">
+      <section class="hero">
+        <h2 class="hero-title">选择一个传感器工作台</h2>
+        <p class="hero-sub">每个功能均为独立页面，参数已配置好，开箱即用。</p>
+      </section>
+
+      <section class="cards">
+        <!-- AGV 地图构建 (主) -->
+        <a class="feature-card" href="agv.html">
+          <div class="fc-icon radar">▣</div>
+          <div class="fc-body">
+            <div class="fc-title">AGV 地图构建工具</div>
+            <div class="fc-desc">空间小车（AGV）模拟建图：差分驱动运动、2D 激光扫描、占用栅格地图构建。自动巡航探索、WASD/按钮控制、轨迹与覆盖率统计。本地大模型辅助给出建图建议，离线自动降级为规则建议。</div>
+            <div class="fc-tags">
+              <span class="fc-tag">占用栅格建图</span>
+              <span class="fc-tag">自动巡航</span>
+              <span class="fc-tag">本地大模型辅助</span>
+            </div>
+          </div>
+          <div class="fc-go">进入 →</div>
+        </a>
+
+        <!-- 空间扫描 -->
+        <a class="feature-card" href="radar.html">
+          <div class="fc-icon radar">◎</div>
+          <div class="fc-body">
+            <div class="fc-title">空间扫描（雷达）</div>
+            <div class="fc-desc">RPLIDAR A2 360° 激光扫描测距。Web Serial 直连真实设备（Slamtec SDK 协议），或内置模拟演示。极坐标雷达图、设备信息、健康状态、电机控制、数据导出。</div>
+            <div class="fc-tags">
+              <span class="fc-tag">360° 扫描</span>
+              <span class="fc-tag">Web Serial</span>
+              <span class="fc-tag">模拟演示</span>
+            </div>
+          </div>
+          <div class="fc-go">进入 →</div>
+        </a>
+      </section>
+
+      <footer class="home-foot">
+        本地部署 · http://localhost:8091 · Web Serial 需 Chrome/Edge
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
